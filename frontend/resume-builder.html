@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - ResumeX AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB', primaryDark: '#1d4ed8', secondary: '#0F172A', background: '#F8FAFC',
+                    },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- PDF Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* Resume Preview Specific Styles */
+        #resume-preview-container {
+            font-family: 'Arial', sans-serif; /* Standard safe font for resumes */
+            color: #333;
+        }
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            padding: 20mm;
+            box-sizing: border-box;
+            transform-origin: top center;
+        }
+        
+        /* Modern Template Styles */
+        .template-modern h1 { color: #2563eb; font-weight: bold; border-bottom: 2px solid #2563eb; padding-bottom: 5px; margin-bottom: 15px; }
+        .template-modern h2 { color: #1e3a8a; font-weight: bold; font-size: 1.25rem; margin-top: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; margin-bottom: 10px; }
+        .template-modern .contact-info { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; font-size: 0.9rem; color: #4b5563; }
+        .template-modern .section-item { margin-bottom: 15px; }
+        .template-modern .item-header { display: flex; justify-content: space-between; font-weight: 600; }
+        .template-modern .item-sub { font-style: italic; color: #4b5563; font-size: 0.95rem; }
+        .template-modern ul { list-style-type: disc; margin-left: 20px; font-size: 0.95rem; }
+    </style>
+</head>
+<body class="bg-background text-secondary antialiased min-h-screen flex overflow-hidden">
+    
+    <!-- Sidebar -->
+    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex-shrink-0 z-20">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <i class="ph ph-magic-wand text-2xl text-primary"></i>
+                <span class="font-bold text-xl tracking-tight">ResumeX</span>
+            </a>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
+            <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-squares-four text-lg"></i> Dashboard
+            </a>
+            <a href="resume-builder.html" class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-file-plus text-lg"></i> Builder
+            </a>
+            <a href="resume-analyzer.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-magnifying-glass text-lg"></i> Analyzer
+            </a>
+            <a href="job-match.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-briefcase text-lg"></i> Job Match
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <!-- Top Navbar -->
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0">
+            <h1 class="text-xl font-bold">Resume Builder</h1>
+            <div class="flex gap-3">
+                <button id="ai-improve-btn" class="hidden sm:flex items-center gap-2 text-sm bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg font-medium hover:bg-purple-200 transition-colors">
+                    <i class="ph ph-sparkle"></i> AI Assist
+                </button>
+                <button id="download-pdf-btn" class="flex items-center gap-2 text-sm bg-primary text-white px-4 py-1.5 rounded-lg font-medium hover:bg-primaryDark transition-colors shadow-sm">
+                    <i class="ph ph-download-simple"></i> Download PDF
+                </button>
+                <!-- Mobile preview toggle -->
+                <button id="toggle-preview-btn" class="md:hidden flex items-center gap-2 text-sm bg-gray-100 text-gray-700 px-4 py-1.5 rounded-lg font-medium hover:bg-gray-200 transition-colors shadow-sm">
+                    <i class="ph ph-eye"></i> Preview
+                </button>
+            </div>
+        </header>
+        
+        <!-- Workspace (Split View) -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- Left Side: Form -->
+            <div id="form-container" class="w-full md:w-1/2 overflow-y-auto p-4 sm:p-6 bg-gray-50 border-r border-gray-200 custom-scrollbar pb-24">
+                
+                <form id="resume-form" class="space-y-6 max-w-2xl mx-auto">
+                    
+                    <!-- Section: Personal Info -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-user text-primary"></i> Personal Information</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Full Name</label>
+                                <input type="text" id="fullName" name="fullName" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="John Doe" oninput="updatePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+                                <input type="email" id="email" name="email" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="john@example.com" oninput="updatePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+                                <input type="text" id="phone" name="phone" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="+1 234 567 8900" oninput="updatePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Location</label>
+                                <input type="text" id="location" name="location" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="New York, NY" oninput="updatePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">LinkedIn</label>
+                                <input type="text" id="linkedin" name="linkedin" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">GitHub / Portfolio</label>
+                                <input type="text" id="github" name="github" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="github.com/johndoe" oninput="updatePreview()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section: Professional Summary -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-secondary flex items-center gap-2"><i class="ph ph-text-align-left text-primary"></i> Summary</h2>
+                            <button type="button" onclick="generateAISummary()" class="text-xs flex items-center gap-1 bg-purple-50 text-purple-600 px-2 py-1 rounded hover:bg-purple-100 font-medium">
+                                <i class="ph ph-sparkle"></i> Auto Generate
+                            </button>
+                        </div>
+                        <textarea id="summary" name="summary" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Highly motivated AI Engineer with experience in..." oninput="updatePreview()"></textarea>
+                    </div>
+
+                    <!-- Section: Experience -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-briefcase text-primary"></i> Work Experience</h2>
+                        <div id="experience-list" class="space-y-4">
+                            <!-- JS will inject experience forms here -->
+                        </div>
+                        <button type="button" onclick="addExperience()" class="mt-4 text-sm font-medium text-primary hover:text-primaryDark flex items-center gap-1">
+                            <i class="ph ph-plus-circle"></i> Add Experience
+                        </button>
+                    </div>
+
+                    <!-- Section: Education -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-graduation-cap text-primary"></i> Education</h2>
+                        <div id="education-list" class="space-y-4">
+                            <!-- JS will inject education forms here -->
+                        </div>
+                        <button type="button" onclick="addEducation()" class="mt-4 text-sm font-medium text-primary hover:text-primaryDark flex items-center gap-1">
+                            <i class="ph ph-plus-circle"></i> Add Education
+                        </button>
+                    </div>
+                    
+                    <!-- Section: Skills -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-secondary flex items-center gap-2"><i class="ph ph-code text-primary"></i> Skills</h2>
+                            <button type="button" onclick="suggestSkills()" class="text-xs flex items-center gap-1 bg-purple-50 text-purple-600 px-2 py-1 rounded hover:bg-purple-100 font-medium">
+                                <i class="ph ph-sparkle"></i> AI Suggest
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">Separate skills with commas (e.g., Python, JavaScript, Machine Learning)</p>
+                        <textarea id="skills" name="skills" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Python, TensorFlow, React, Node.js..." oninput="updatePreview()"></textarea>
+                    </div>
+
+                </form>
+            </div>
+            
+            <!-- Right Side: Live Preview -->
+            <div id="preview-container" class="hidden md:flex w-full md:w-1/2 bg-gray-200 overflow-y-auto p-4 custom-scrollbar justify-center items-start absolute md:relative z-30 inset-0 md:inset-auto pb-24">
+                
+                <!-- Mobile Close Preview Button -->
+                <button id="close-preview-btn" class="md:hidden absolute top-4 right-4 bg-white rounded-full p-2 shadow-lg text-gray-700 z-40">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+                
+                <!-- Scale Wrapper to fit screen -->
+                <div class="origin-top scale-[0.6] sm:scale-75 md:scale-[0.6] lg:scale-75 xl:scale-90 transition-transform">
+                    
+                    <!-- The Actual Resume PDF Target -->
+                    <div id="resume-preview-doc" class="a4-page template-modern">
+                        <!-- Content injected by JS -->
+                        <div class="text-center text-gray-400 mt-20">Fill out the form to see preview</div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/resume-builder.js"></script>
+</body>
+</html>

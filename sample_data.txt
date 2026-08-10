@@ -1,0 +1,16 @@
+=== SAMPLE CANDIDATE ===
+Name: Alex Sharma
+Education: Diploma in Artificial Intelligence and Machine Learning
+Skills: Python, Machine Learning, HTML, CSS, JavaScript, SQL, Firebase
+Projects:
+1. AI Resume Assistant - A full-stack web application.
+2. Virtual Assistant - A python based desktop assistant.
+
+=== SAMPLE JOB DESCRIPTION 1 (AI Developer) ===
+We are looking for an AI Developer with experience in Python and Machine Learning. The candidate should be familiar with database systems like SQL and have some web development knowledge (HTML/CSS). Experience with Firebase is a plus.
+
+=== SAMPLE JOB DESCRIPTION 2 (Web Developer) ===
+Hiring a frontend developer with strong skills in HTML, CSS, and JavaScript. Understanding of backend architectures and databases (Firebase, SQL) is highly desired.
+
+=== SAMPLE JOB DESCRIPTION 3 (Data Scientist) ===
+Seeking a Data Scientist proficient in Machine Learning, Python, and TensorFlow. You will be responsible for creating and deploying predictive models to AWS.

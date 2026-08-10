@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cover Letter Generator - ResumeX AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB', primaryDark: '#1d4ed8', secondary: '#0F172A', background: '#F8FAFC',
+                    },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-background text-secondary antialiased min-h-screen flex">
+    
+    <!-- Sidebar -->
+    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex-shrink-0">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <i class="ph ph-magic-wand text-2xl text-primary"></i>
+                <span class="font-bold text-xl tracking-tight">ResumeX</span>
+            </a>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
+            <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-squares-four text-lg"></i> Dashboard
+            </a>
+            <a href="resume-builder.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-file-plus text-lg"></i> Builder
+            </a>
+            <a href="resume-analyzer.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-magnifying-glass text-lg"></i> Analyzer
+            </a>
+            <a href="job-match.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-briefcase text-lg"></i> Job Match
+            </a>
+            <a href="cover-letter.html" class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-envelope-open text-lg"></i> Cover Letter
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-hidden">
+        
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center px-4 sm:px-6 z-10 sticky top-0">
+            <button class="md:hidden text-gray-600 hover:text-primary focus:outline-none mr-4">
+                <i class="ph ph-list text-2xl"></i>
+            </button>
+            <h1 class="text-xl font-bold">AI Cover Letter Generator</h1>
+        </header>
+        
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Inputs Section -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-secondary mb-4 flex items-center gap-2">
+                        <i class="ph ph-pencil-simple text-primary"></i> Letter Details
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                            <input type="text" id="cl-name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                            <input type="text" id="cl-company" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Acme Corp">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                            <input type="text" id="cl-jobtitle" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Software Engineer">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Your Resume/Profile Summary</label>
+                        <textarea id="cl-resume" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Briefly paste your resume text or skills here..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Job Description</label>
+                        <textarea id="cl-jd" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Paste the job description here..."></textarea>
+                    </div>
+                    
+                    <button id="generate-cl-btn" class="w-full bg-primary hover:bg-primaryDark text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-colors flex justify-center items-center gap-2 mt-4">
+                        <i class="ph ph-sparkle"></i> Generate Cover Letter
+                    </button>
+                    
+                </div>
+                
+                <!-- Output Section -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col h-[600px] lg:h-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2">
+                            <i class="ph ph-file-text text-primary"></i> Generated Letter
+                        </h2>
+                        <button id="copy-btn" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1">
+                            <i class="ph ph-copy"></i> Copy
+                        </button>
+                    </div>
+                    
+                    <div class="flex-1 bg-gray-50 rounded-xl border border-gray-200 p-4 relative">
+                        <textarea id="cl-output" class="w-full h-full bg-transparent resize-none outline-none text-sm text-gray-700 leading-relaxed custom-scrollbar" placeholder="Your generated cover letter will appear here..." readonly></textarea>
+                        
+                        <div id="cl-loading" class="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl hidden">
+                            <i class="ph ph-spinner-gap animate-spin text-4xl text-primary mb-2"></i>
+                            <p class="text-sm font-medium text-primary">Drafting with AI...</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+    
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/cover-letter.js"></script>
+</body>
+</html>

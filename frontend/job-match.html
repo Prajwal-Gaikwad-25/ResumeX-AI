@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Match - ResumeX AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB', primaryDark: '#1d4ed8', secondary: '#0F172A', background: '#F8FAFC',
+                        success: '#16A34A', warning: '#F59E0B', danger: '#DC2626',
+                    },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-background text-secondary antialiased min-h-screen flex">
+    
+    <!-- Sidebar -->
+    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex-shrink-0">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <i class="ph ph-magic-wand text-2xl text-primary"></i>
+                <span class="font-bold text-xl tracking-tight">ResumeX</span>
+            </a>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
+            <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-squares-four text-lg"></i> Dashboard
+            </a>
+            <a href="resume-builder.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-file-plus text-lg"></i> Builder
+            </a>
+            <a href="resume-analyzer.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-magnifying-glass text-lg"></i> Analyzer
+            </a>
+            <a href="job-match.html" class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-primary rounded-lg font-medium transition-colors">
+                <i class="ph ph-briefcase text-lg"></i> Job Match
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-hidden">
+        
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center px-4 sm:px-6 z-10 sticky top-0">
+            <button class="md:hidden text-gray-600 hover:text-primary focus:outline-none mr-4">
+                <i class="ph ph-list text-2xl"></i>
+            </button>
+            <h1 class="text-xl font-bold">Job Description Matcher</h1>
+        </header>
+        
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Inputs Section -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-secondary mb-4 flex items-center gap-2">
+                        <i class="ph ph-files text-primary"></i> Compare Resume & JD
+                    </h2>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Paste Your Resume Text</label>
+                        <textarea id="resume-text" rows="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Paste your resume content here..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Paste Job Description</label>
+                        <textarea id="job-desc" rows="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Paste the job description here..."></textarea>
+                    </div>
+                    
+                    <button id="match-btn" class="w-full bg-primary hover:bg-primaryDark text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-colors flex justify-center items-center gap-2">
+                        <i class="ph ph-sparkle"></i> Calculate Match Score
+                    </button>
+                    
+                    <div id="loading" class="hidden text-center py-4 text-primary font-medium">
+                        <i class="ph ph-spinner-gap animate-spin text-2xl"></i> Analyzing Match...
+                    </div>
+                </div>
+                
+                <!-- Results Section -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-center">
+                    <div id="results-placeholder" class="text-center text-gray-400">
+                        <i class="ph ph-chart-donut text-6xl mb-2"></i>
+                        <p>Results will appear here</p>
+                    </div>
+                    
+                    <div id="results-content" class="hidden space-y-6">
+                        <div class="text-center">
+                            <h3 class="text-gray-500 font-semibold mb-2">Overall Match</h3>
+                            <div class="inline-flex items-center justify-center w-32 h-32 rounded-full border-8 border-primary text-4xl font-bold text-secondary" id="match-score">
+                                0%
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-700 mb-2 flex items-center gap-1"><i class="ph ph-check-circle text-green-600"></i> Matching Skills</h4>
+                            <div class="flex flex-wrap gap-2" id="matching-skills"></div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-700 mb-2 flex items-center gap-1"><i class="ph ph-warning-circle text-red-600"></i> Missing / Recommended Skills</h4>
+                            <div class="flex flex-wrap gap-2" id="missing-skills"></div>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-4 rounded-xl text-sm text-blue-800">
+                            <strong>Experience:</strong> <span id="exp-match"></span><br><br>
+                            <strong>Education:</strong> <span id="edu-match"></span>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+    
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/job-match.js"></script>
+</body>
+</html>
