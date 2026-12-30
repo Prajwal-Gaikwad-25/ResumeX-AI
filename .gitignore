@@ -4,3 +4,5 @@ env/
 __pycache__/
 *.pyc
 firebase/firebase_config.json
+
+backend/database/*.db

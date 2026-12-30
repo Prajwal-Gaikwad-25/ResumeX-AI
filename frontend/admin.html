@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ResumeX AI</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        primaryDark: '#1d4ed8',
+                        secondary: '#0F172A',
+                        background: '#F8FAFC',
+                        adminAccent: '#4F46E5',
+                        adminBg: '#0F172A'
+                    },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="bg-background text-secondary antialiased min-h-screen flex">
+
+    <!-- SECURITY ACCESS DENIED OVERLAY (Default Hidden) -->
+    <div id="access-denied-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center border border-red-100">
+            <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 mx-auto mb-4">
+                <i class="ph ph-shield-warning text-4xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
+            <p class="text-gray-600 mb-6 text-sm">
+                You do not have administrative privileges to access the Admin Panel. Only authorized admin accounts can enter this area.
+            </p>
+            <div class="space-y-3">
+                <a href="dashboard.html" class="block w-full py-3 bg-primary text-white font-medium rounded-xl hover:bg-primaryDark transition">
+                    Return to User Dashboard
+                </a>
+                <a href="login.html" class="block w-full py-2.5 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition text-sm">
+                    Switch Account / Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="hidden md:flex flex-col w-64 bg-slate-900 text-slate-300 h-screen sticky top-0 border-r border-slate-800 z-30">
+        <!-- Logo Header -->
+        <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white">
+                    <i class="ph ph-shield-check text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg text-white tracking-tight">ResumeX</span>
+                    <span class="text-xs bg-blue-500/20 text-blue-400 font-semibold px-2 py-0.5 rounded ml-1 border border-blue-500/30">ADMIN</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1 custom-scrollbar">
+            <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Management</p>
+
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition text-white bg-blue-600 shadow-lg shadow-blue-600/20 text-left">
+                <i class="ph ph-squares-four text-xl"></i> Dashboard
+            </button>
+
+            <button onclick="switchTab('users')" id="nav-users" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/80 text-left">
+                <i class="ph ph-users text-xl"></i> User Management
+            </button>
+
+            <button onclick="switchTab('resumes')" id="nav-resumes" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/80 text-left">
+                <i class="ph ph-files text-xl"></i> Resumes & Projects
+            </button>
+
+            <button onclick="switchTab('activities')" id="nav-activities" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/80 text-left">
+                <i class="ph ph-activity text-xl"></i> AI & Activity Logs
+            </button>
+
+            <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mt-8 mb-3">Quick Navigation</p>
+
+            <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-xl font-medium transition">
+                <i class="ph ph-house text-xl"></i> Main App Dashboard
+            </a>
+
+            <a href="resume-builder.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-xl font-medium transition">
+                <i class="ph ph-file-plus text-xl"></i> Resume Builder
+            </a>
+        </nav>
+
+        <!-- Admin Profile / Exit Footer -->
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3 p-2 bg-slate-800/60 rounded-xl mb-3 border border-slate-700/50">
+                <div class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold border border-blue-500/30">
+                    <i class="ph ph-user"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="admin-user-name" class="text-xs font-bold text-white truncate">prajwal gaikwad</p>
+                    <p id="admin-user-email" class="text-[11px] text-slate-400 truncate">prajwal.gaikwad@resumex.ai</p>
+                </div>
+            </div>
+
+            <button onclick="handleLogout()" class="flex items-center justify-center gap-2 px-3 py-2 w-full text-red-400 hover:bg-red-500/10 hover:text-red-300 rounded-lg text-xs font-medium transition border border-red-500/20">
+                <i class="ph ph-sign-out text-base"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-hidden bg-slate-50">
+
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-20 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-gray-600 hover:text-primary">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+                <h1 id="page-title" class="text-lg font-bold text-secondary">Admin Dashboard</h1>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Refresh Data Button -->
+                <button onclick="refreshCurrentTab()" id="refresh-btn" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-medium transition border border-slate-200">
+                    <i class="ph ph-arrows-clockwise text-base" id="refresh-icon"></i>
+                    <span>Refresh Data</span>
+                </button>
+
+                <!-- Live DB Status Indicator -->
+                <div class="hidden sm:flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>SQLite Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTAINER FOR TABS -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="max-w-7xl mx-auto space-y-8">
+
+                <!-- GLOBAL ERROR / SUCCESS NOTIFICATION BAR -->
+                <div id="admin-notification" class="hidden p-4 rounded-2xl border text-sm font-medium transition flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i id="notification-icon" class="ph text-xl"></i>
+                        <span id="notification-text">Notification message</span>
+                    </div>
+                    <button onclick="hideNotification()" class="text-gray-400 hover:text-gray-600">
+                        <i class="ph ph-x text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- ==========================================
+                     TAB 1: DASHBOARD OVERVIEW
+                ========================================== -->
+                <div id="tab-dashboard" class="tab-content">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-secondary">System Overview & Analytics</h2>
+                        <p class="text-gray-500 text-sm mt-1">Live metrics and user activity generated by ResumeX AI.</p>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                        
+                        <!-- Card 1: Total Users -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Users</span>
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i class="ph ph-users text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-total-users" class="text-3xl font-bold text-secondary">0</span>
+                                <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="ph ph-trend-up"></i> Active
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Total Resumes -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Saved Resumes</span>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                    <i class="ph ph-files text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-total-resumes" class="text-3xl font-bold text-secondary">0</span>
+                                <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="ph ph-folder"></i> Database
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: AI Requests -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">AI Operations</span>
+                                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                    <i class="ph ph-magic-wand text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-total-ai" class="text-3xl font-bold text-secondary">0</span>
+                                <span class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="ph ph-cpu"></i> Gemini AI
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Avg Score -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Avg Resume Score</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i class="ph ph-chart-bar text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-avg-score" class="text-3xl font-bold text-secondary">0%</span>
+                                <span class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="ph ph-check-circle"></i> ATS Score
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Recent Activity Split -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        
+                        <!-- Usage Breakdown Bar Charts -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                            <h3 class="text-base font-bold text-secondary mb-4 flex items-center gap-2">
+                                <i class="ph ph-chart-donut text-primary text-xl"></i> System Usage Breakdown
+                            </h3>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                        <span>Resume Builder & Summary Generator</span>
+                                        <span id="chart-pct-resumes">45%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                                        <div id="chart-bar-resumes" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 45%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                        <span>ATS Analyzer Checks</span>
+                                        <span id="chart-pct-ats">30%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                                        <div id="chart-bar-ats" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 30%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                        <span>Job Match Comparisons</span>
+                                        <span id="chart-pct-jobmatch">15%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                                        <div id="chart-bar-jobmatch" class="h-full bg-purple-600 rounded-full transition-all duration-500" style="width: 15%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                        <span>Cover Letter Generations</span>
+                                        <span id="chart-pct-coverletter">10%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                                        <div id="chart-bar-coverletter" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Recent Activity Stream -->
+                        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-secondary flex items-center gap-2">
+                                    <i class="ph ph-clock-counter-clockwise text-indigo-600 text-xl"></i> Recent Activity
+                                </h3>
+                                <button onclick="switchTab('activities')" class="text-xs font-semibold text-primary hover:underline">View All</button>
+                            </div>
+
+                            <div id="recent-activity-list" class="flex-1 space-y-3 custom-scrollbar overflow-y-auto max-h-[250px]">
+                                <!-- Dynamic Recent Activity Items -->
+                                <div class="text-center text-gray-400 text-xs py-8">Loading live activity...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ==========================================
+                     TAB 2: USER MANAGEMENT
+                ========================================== -->
+                <div id="tab-users" class="tab-content hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-secondary">User Management</h2>
+                            <p class="text-gray-500 text-sm mt-1">View registered accounts, edit permissions, and manage user roles.</p>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Search Controls -->
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="relative flex-1 w-full">
+                            <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                            <input type="text" id="users-search-input" onkeyup="filterUsersTable()" placeholder="Search by name, email, or user UID..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary focus:bg-white transition">
+                        </div>
+
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <select id="users-role-filter" onchange="filterUsersTable()" class="bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-gray-700 outline-none focus:border-primary">
+                                <option value="all">All Roles</option>
+                                <option value="user">User Role</option>
+                                <option value="admin">Admin Role</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Users Data Table -->
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 border-b border-gray-200 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="py-3.5 px-6">User</th>
+                                        <th class="py-3.5 px-6">User UID</th>
+                                        <th class="py-3.5 px-6">Role</th>
+                                        <th class="py-3.5 px-6">Registered Date</th>
+                                        <th class="py-3.5 px-6">Last Login</th>
+                                        <th class="py-3.5 px-6 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-gray-100">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table Pagination Footer -->
+                        <div class="p-4 bg-slate-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+                            <span id="users-count-display">Showing 0 users</span>
+                            <div class="flex items-center gap-2">
+                                <button id="users-prev-btn" onclick="prevUsersPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Previous</button>
+                                <span id="users-page-indicator" class="font-semibold text-gray-700 px-2">Page 1</span>
+                                <button id="users-next-btn" onclick="nextUsersPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ==========================================
+                     TAB 3: RESUMES & PROJECT DATA
+                ========================================== -->
+                <div id="tab-resumes" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-secondary">Stored Project Data & Resumes</h2>
+                        <p class="text-gray-500 text-sm mt-1">Manage all resumes created and saved permanently in the SQLite database.</p>
+                    </div>
+
+                    <!-- Filter & Search Controls -->
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="relative flex-1 w-full">
+                            <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                            <input type="text" id="resumes-search-input" onkeyup="filterResumesTable()" placeholder="Search resume title, user email, skills, or data..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <!-- Resumes Table -->
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 border-b border-gray-200 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="py-3.5 px-6">ID</th>
+                                        <th class="py-3.5 px-6">Resume Title</th>
+                                        <th class="py-3.5 px-6">Owner Email</th>
+                                        <th class="py-3.5 px-6">ATS Score</th>
+                                        <th class="py-3.5 px-6">Created Date</th>
+                                        <th class="py-3.5 px-6 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resumes-table-body" class="divide-y divide-gray-100">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table Pagination Footer -->
+                        <div class="p-4 bg-slate-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+                            <span id="resumes-count-display">Showing 0 resumes</span>
+                            <div class="flex items-center gap-2">
+                                <button id="resumes-prev-btn" onclick="prevResumesPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Previous</button>
+                                <span id="resumes-page-indicator" class="font-semibold text-gray-700 px-2">Page 1</span>
+                                <button id="resumes-next-btn" onclick="nextResumesPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ==========================================
+                     TAB 4: AI & ACTIVITY LOGS
+                ========================================== -->
+                <div id="tab-activities" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-secondary">AI & Activity Logs</h2>
+                        <p class="text-gray-500 text-sm mt-1">Audit log of all AI generations, resume scans, and user operations.</p>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="relative flex-1 w-full">
+                            <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                            <input type="text" id="activities-search-input" onkeyup="filterActivitiesTable()" placeholder="Search user email, activity details, or operation type..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary focus:bg-white transition">
+                        </div>
+
+                        <select id="activities-type-filter" onchange="filterActivitiesTable()" class="bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-gray-700 outline-none focus:border-primary w-full md:w-auto">
+                            <option value="all">All Activity Types</option>
+                            <option value="user_login">User Login</option>
+                            <option value="resume_built">Resume Saved</option>
+                            <option value="summary_generated">AI Summary</option>
+                            <option value="resume_analyzed">ATS Scan</option>
+                            <option value="job_match">Job Match</option>
+                            <option value="cover_letter_generated">Cover Letter</option>
+                        </select>
+                    </div>
+
+                    <!-- Activities Table -->
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 border-b border-gray-200 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="py-3.5 px-6">ID</th>
+                                        <th class="py-3.5 px-6">User Email</th>
+                                        <th class="py-3.5 px-6">Activity Type</th>
+                                        <th class="py-3.5 px-6">Details</th>
+                                        <th class="py-3.5 px-6">Timestamp</th>
+                                        <th class="py-3.5 px-6 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activities-table-body" class="divide-y divide-gray-100">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table Pagination Footer -->
+                        <div class="p-4 bg-slate-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+                            <span id="activities-count-display">Showing 0 activities</span>
+                            <div class="flex items-center gap-2">
+                                <button id="activities-prev-btn" onclick="prevActivitiesPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Previous</button>
+                                <span id="activities-page-indicator" class="font-semibold text-gray-700 px-2">Page 1</span>
+                                <button id="activities-next-btn" onclick="nextActivitiesPage()" class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- VIEW RESUME DETAILS MODAL -->
+    <div id="details-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-gray-100 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                        <i class="ph ph-file-text text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-resume-title" class="font-bold text-lg text-secondary">Resume Details</h3>
+                        <p id="modal-resume-subtitle" class="text-xs text-gray-500">Stored JSON Record</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailsModal()" class="text-gray-400 hover:text-gray-600 p-1">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar bg-slate-900 rounded-2xl p-4 text-xs font-mono text-emerald-400 border border-slate-800 mb-6">
+                <pre id="modal-json-content">Loading JSON...</pre>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeDetailsModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl text-sm transition">
+                    Close Window
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script type="module" src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

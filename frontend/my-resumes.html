@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Resumes - ResumeX AI</title>
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        primaryDark: '#1d4ed8',
+                        secondary: '#0F172A',
+                        background: '#F8FAFC'
+                    },
+
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+</head>
+
+
+<body class="bg-background text-secondary antialiased min-h-screen">
+
+
+    <!-- ==============================
+         NAVBAR
+    =============================== -->
+
+    <nav class="bg-white border-b border-gray-200">
+
+        <div
+            class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between"
+        >
+
+            <!-- Logo -->
+
+            <a
+                href="index.html"
+                class="flex items-center gap-2"
+            >
+
+                <i
+                    class="ph ph-magic-wand text-3xl text-primary"
+                ></i>
+
+                <span class="font-bold text-2xl tracking-tight">
+
+                    ResumeX
+                    <span class="text-primary">AI</span>
+
+                </span>
+
+            </a>
+
+
+            <!-- Navigation -->
+
+            <div class="flex items-center gap-5">
+
+                <a
+                    href="dashboard.html"
+                    class="text-sm font-medium text-gray-600 hover:text-primary"
+                >
+                    Dashboard
+                </a>
+
+                <a
+                    href="profile.html"
+                    class="text-sm font-medium text-gray-600 hover:text-primary"
+                >
+                    Profile
+                </a>
+
+                <button
+                    id="logout-btn"
+                    class="bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-lg text-sm font-medium"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- ==============================
+         MAIN CONTENT
+    =============================== -->
+
+    <main class="max-w-7xl mx-auto px-6 py-10">
+
+
+        <!-- HEADER -->
+
+        <div
+            class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-10"
+        >
+
+            <div>
+
+                <h1 class="text-3xl font-bold">
+                    My Resumes
+                </h1>
+
+                <p class="text-gray-500 mt-2">
+                    Create, manage and edit your resumes.
+                </p>
+
+            </div>
+
+
+            <a
+                href="resume-builder.html"
+                class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primaryDark text-white px-5 py-3 rounded-xl font-medium transition"
+            >
+
+                <i class="ph ph-plus text-lg"></i>
+
+                Create New Resume
+
+            </a>
+
+        </div>
+
+
+
+        <!-- USER INFO -->
+
+        <div
+            class="bg-white border border-gray-200 rounded-2xl p-5 mb-8 flex items-center gap-4"
+        >
+
+            <div
+                id="user-avatar"
+                class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-lg"
+            >
+                U
+            </div>
+
+
+            <div>
+
+                <p
+                    id="user-name"
+                    class="font-semibold"
+                >
+                    Loading...
+                </p>
+
+                <p
+                    id="user-email"
+                    class="text-sm text-gray-500"
+                >
+                    Loading...
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ERROR -->
+
+        <div
+            id="error-message"
+            class="hidden bg-red-50 text-red-600 border border-red-200 rounded-xl p-4 mb-6 text-sm"
+        ></div>
+
+
+
+        <!-- RESUME CONTAINER -->
+
+        <div
+            id="resume-container"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+        </div>
+
+
+
+        <!-- EMPTY STATE -->
+
+        <div
+            id="empty-state"
+            class="hidden bg-white border border-gray-200 rounded-2xl p-12 text-center"
+        >
+
+            <div
+                class="w-20 h-20 mx-auto rounded-full bg-blue-50 flex items-center justify-center mb-5"
+            >
+
+                <i
+                    class="ph ph-file-text text-4xl text-primary"
+                ></i>
+
+            </div>
+
+
+            <h2 class="text-xl font-semibold mb-2">
+                No resumes yet
+            </h2>
+
+
+            <p class="text-gray-500 mb-6">
+                Create your first resume and start building your career.
+            </p>
+
+
+            <a
+                href="resume-builder.html"
+                class="inline-flex items-center gap-2 bg-primary hover:bg-primaryDark text-white px-5 py-3 rounded-xl font-medium"
+            >
+
+                <i class="ph ph-plus"></i>
+
+                Create Your First Resume
+
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- ==============================
+         JAVASCRIPT
+    =============================== -->
+
+    <script type="module">
+
+        import { auth } from "./js/firebase-config.js";
+
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+
+        const container =
+            document.getElementById("resume-container");
+
+        const emptyState =
+            document.getElementById("empty-state");
+
+        const errorMessage =
+            document.getElementById("error-message");
+
+        const userName =
+            document.getElementById("user-name");
+
+        const userEmail =
+            document.getElementById("user-email");
+
+        const userAvatar =
+            document.getElementById("user-avatar");
+
+        const logoutButton =
+            document.getElementById("logout-btn");
+
+
+        /* ==============================
+           AUTHENTICATION
+        =============================== */
+
+        onAuthStateChanged(auth, (user) => {
+
+            if (!user) {
+
+                window.location.href =
+                    "login.html";
+
+                return;
+
+            }
+
+
+            const name =
+                user.displayName || "User";
+
+            const email =
+                user.email || "";
+
+
+            userName.textContent =
+                name;
+
+            userEmail.textContent =
+                email;
+
+            userAvatar.textContent =
+                name.charAt(0).toUpperCase();
+
+
+            loadResumes(user);
+
+        });
+
+
+
+        /* ==============================
+           LOAD RESUMES
+        =============================== */
+
+        function loadResumes(user) {
+
+            try {
+
+                const storageKey =
+                    "resumex_resumes_" + user.uid;
+
+
+                const savedData =
+                    localStorage.getItem(storageKey);
+
+
+                let resumes = [];
+
+
+                if (savedData) {
+
+                    resumes =
+                        JSON.parse(savedData);
+
+                }
+
+
+                container.innerHTML = "";
+
+
+                if (!resumes.length) {
+
+                    emptyState.classList.remove(
+                        "hidden"
+                    );
+
+                    return;
+
+                }
+
+
+                emptyState.classList.add(
+                    "hidden"
+                );
+
+
+                resumes.forEach(
+                    (resume, index) => {
+
+                        createResumeCard(
+                            resume,
+                            index,
+                            user
+                        );
+
+                    }
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Resume loading error:",
+                    error
+                );
+
+                showError(
+                    "Unable to load your resumes."
+                );
+
+            }
+
+        }
+
+
+
+        /* ==============================
+           CREATE RESUME CARD
+        =============================== */
+
+        function createResumeCard(
+            resume,
+            index,
+            user
+        ) {
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition";
+
+
+            const title =
+                resume.title ||
+                resume.name ||
+                "Untitled Resume";
+
+
+            const date =
+                resume.updatedAt ||
+                resume.createdAt ||
+                "Recently created";
+
+
+            card.innerHTML = `
+
+                <div class="flex items-start justify-between mb-5">
+
+                    <div
+                        class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center"
+                    >
+
+                        <i
+                            class="ph ph-file-text text-2xl text-primary"
+                        ></i>
+
+                    </div>
+
+
+                    <button
+                        class="delete-btn text-gray-400 hover:text-red-600"
+                        data-index="${index}"
+                        title="Delete resume"
+                    >
+
+                        <i class="ph ph-trash text-xl"></i>
+
+                    </button>
+
+                </div>
+
+
+                <h2
+                    class="font-semibold text-lg mb-2 truncate"
+                >
+                    ${escapeHTML(title)}
+                </h2>
+
+
+                <p class="text-sm text-gray-500 mb-5">
+                    ${escapeHTML(String(date))}
+                </p>
+
+
+                <div class="flex gap-3">
+
+                    <button
+                        class="open-btn flex-1 bg-primary hover:bg-primaryDark text-white py-2.5 rounded-lg font-medium"
+                        data-index="${index}"
+                    >
+
+                        <i class="ph ph-pencil-simple mr-1"></i>
+
+                        Edit
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(card);
+
+
+            /* EDIT */
+
+            card
+                .querySelector(".open-btn")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        openResume(
+                            index,
+                            user
+                        );
+
+                    }
+                );
+
+
+            /* DELETE */
+
+            card
+                .querySelector(".delete-btn")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        deleteResume(
+                            index,
+                            user
+                        );
+
+                    }
+                );
+
+        }
+
+
+
+        /* ==============================
+           OPEN RESUME
+        =============================== */
+
+        function openResume(index, user) {
+
+            const storageKey =
+                "resumex_resumes_" + user.uid;
+
+
+            const savedData =
+                localStorage.getItem(storageKey);
+
+
+            if (!savedData) {
+
+                showError(
+                    "Resume data could not be found."
+                );
+
+                return;
+
+            }
+
+
+            const resumes =
+                JSON.parse(savedData);
+
+
+            localStorage.setItem(
+                "resumex_current_resume",
+                JSON.stringify(
+                    resumes[index]
+                )
+            );
+
+
+            window.location.href =
+                "resume-builder.html";
+
+        }
+
+
+
+        /* ==============================
+           DELETE RESUME
+        =============================== */
+
+        function deleteResume(index, user) {
+
+            const confirmed =
+                confirm(
+                    "Are you sure you want to delete this resume?"
+                );
+
+
+            if (!confirmed) {
+
+                return;
+
+            }
+
+
+            const storageKey =
+                "resumex_resumes_" + user.uid;
+
+
+            const savedData =
+                localStorage.getItem(storageKey);
+
+
+            if (!savedData) {
+
+                return;
+
+            }
+
+
+            let resumes =
+                JSON.parse(savedData);
+
+
+            resumes.splice(
+                index,
+                1
+            );
+
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(resumes)
+            );
+
+
+            loadResumes(user);
+
+        }
+
+
+
+        /* ==============================
+           LOGOUT
+        =============================== */
+
+        logoutButton.addEventListener(
+            "click",
+            async () => {
+
+                try {
+
+                    await signOut(auth);
+
+                    window.location.href =
+                        "login.html";
+
+                } catch (error) {
+
+                    console.error(
+                        "Logout error:",
+                        error
+                    );
+
+                    showError(
+                        "Unable to logout."
+                    );
+
+                }
+
+            }
+        );
+
+
+
+        /* ==============================
+           ERROR
+        =============================== */
+
+        function showError(message) {
+
+            errorMessage.textContent =
+                message;
+
+            errorMessage.classList.remove(
+                "hidden"
+            );
+
+        }
+
+
+
+        /* ==============================
+           HTML ESCAPE
+        ============================== */
+
+        function escapeHTML(value) {
+
+            const div =
+                document.createElement("div");
+
+            div.textContent =
+                value;
+
+            return div.innerHTML;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

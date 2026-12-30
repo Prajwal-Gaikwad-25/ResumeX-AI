@@ -1,86 +1,255 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login - ResumeX AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Project CSS -->
     <link rel="stylesheet" href="css/style.css">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#2563EB', primaryDark: '#1d4ed8', secondary: '#0F172A', background: '#F8FAFC'
+                        primary: '#2563EB',
+                        primaryDark: '#1d4ed8',
+                        secondary: '#0F172A',
+                        background: '#F8FAFC'
                     },
-                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif']
+                    }
                 }
             }
-        }
+        };
     </script>
+
+    <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 </head>
+
+
 <body class="bg-background text-secondary antialiased min-h-screen flex flex-col">
-    <!-- Navbar (Minimal) -->
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
     <nav class="w-full z-50 p-6">
-        <a href="index.html" class="flex items-center gap-2 justify-center">
+
+        <a
+            href="index.html"
+            class="flex items-center gap-2 justify-center"
+        >
+
             <i class="ph ph-magic-wand text-3xl text-primary"></i>
-            <span class="font-bold text-2xl tracking-tight text-secondary">ResumeX <span class="text-primary">AI</span></span>
+
+            <span class="font-bold text-2xl tracking-tight text-secondary">
+                ResumeX
+                <span class="text-primary">AI</span>
+            </span>
+
         </a>
+
     </nav>
 
-    <!-- Login Form -->
-    <main class="flex-grow flex items-center justify-center p-4">
-        <div class="glass-card max-w-md w-full p-8 rounded-2xl shadow-xl relative overflow-hidden">
-            <!-- Decorative background elements -->
-            <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 z-0"></div>
-            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-100 rounded-full blur-2xl opacity-50 z-0"></div>
-            
-            <div class="relative z-10">
-                <div class="text-center mb-8">
-                    <h1 class="text-2xl font-bold text-secondary mb-2">Welcome Back!</h1>
-                    <p class="text-gray-500 text-sm">Sign in to continue building your future.</p>
-                </div>
-                
-                <div id="error-message" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200 mb-6 text-center"></div>
 
-                <form id="login-form" class="space-y-5">
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+    <!-- =========================
+         LOGIN AREA
+    ========================== -->
+
+    <main class="flex-grow flex items-center justify-center p-4">
+
+        <div
+            class="glass-card max-w-md w-full p-8 rounded-2xl shadow-xl relative overflow-hidden"
+        >
+
+            <!-- Decorative elements -->
+
+            <div
+                class="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 z-0"
+            ></div>
+
+            <div
+                class="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-100 rounded-full blur-2xl opacity-50 z-0"
+            ></div>
+
+
+            <div class="relative z-10">
+
+                <!-- Mode Selector Tabs -->
+                <div class="flex border-b border-gray-200 mb-6 font-medium text-sm">
+                    <button id="tab-user-login" type="button" class="flex-1 py-2.5 text-center font-bold text-primary border-b-2 border-primary transition">
+                        <i class="ph ph-user mr-1"></i> Candidate Login
+                    </button>
+                    <a href="admin-login.html" id="tab-admin-login" class="flex-1 py-2.5 text-center text-gray-400 hover:text-indigo-600 border-b-2 border-transparent transition">
+                        <i class="ph ph-shield-check mr-1"></i> Admin Portal
+                    </a>
+                </div>
+
+                <!-- Heading -->
+                <div class="text-center mb-6">
+                    <h1 class="text-xl font-bold text-secondary mb-1">
+                        Welcome Back!
+                    </h1>
+                    <p class="text-gray-500 text-xs">
+                        Sign in to continue building your future.
+                    </p>
+                </div>
+
+                <!-- Error message -->
+                <div
+                    id="error-message"
+                    class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200 mb-6 text-center"
+                ></div>
+
+
+                <!-- =========================
+                     LOGIN FORM
+                ========================== -->
+
+                <form id="login-form">
+
+                    <!-- Email -->
+
+                    <div class="mb-5">
+
+                        <label
+                            for="email"
+                            class="block text-sm font-medium text-gray-700 mb-1"
+                        >
+                            Email Address
+                        </label>
+
+
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="ph ph-envelope-simple text-gray-400"></i>
+
+                            <div
+                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                            >
+                                <i
+                                    class="ph ph-envelope-simple text-gray-400"
+                                ></i>
                             </div>
-                            <input type="email" id="email" required class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary bg-white/50 backdrop-blur-sm transition-colors outline-none" placeholder="you@example.com">
+
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                required
+                                autocomplete="email"
+                                class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary bg-white/50 backdrop-blur-sm transition-colors outline-none"
+                                placeholder="you@example.com"
+                            >
+
                         </div>
+
                     </div>
-                    
-                    <div>
+
+
+                    <!-- Password -->
+
+                    <div class="mb-6">
+
                         <div class="flex items-center justify-between mb-1">
-                            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-                            <a href="#" class="text-xs font-medium text-primary hover:text-primaryDark">Forgot password?</a>
+
+                            <label
+                                for="password"
+                                class="block text-sm font-medium text-gray-700"
+                            >
+                                Password
+                            </label>
+
+                            <a
+                                href="#"
+                                id="forgot-password"
+                                class="text-xs font-medium text-primary hover:text-primaryDark"
+                            >
+                                Forgot password?
+                            </a>
+
                         </div>
+
+
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+
+                            <div
+                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                            >
                                 <i class="ph ph-lock text-gray-400"></i>
                             </div>
-                            <input type="password" id="password" required class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary bg-white/50 backdrop-blur-sm transition-colors outline-none" placeholder="••••••••">
+
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                required
+                                autocomplete="current-password"
+                                class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary bg-white/50 backdrop-blur-sm transition-colors outline-none"
+                                placeholder="••••••••"
+                            >
+
                         </div>
+
                     </div>
-                    
-                    <button type="submit" id="login-btn" class="w-full bg-primary hover:bg-primaryDark text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-colors flex justify-center items-center gap-2">
-                        Sign In <i class="ph ph-arrow-right"></i>
+
+
+                    <!-- Login button -->
+
+                    <button
+                        type="submit"
+                        id="login-btn"
+                        class="w-full bg-primary hover:bg-primaryDark text-white font-semibold py-3 px-4 rounded-xl transition-colors duration-200"
+                    >
+                        Sign In
                     </button>
+
                 </form>
-                
+
+
+                <!-- Register -->
+
                 <p class="mt-8 text-center text-sm text-gray-600">
-                    Don't have an account? <a href="register.html" class="font-semibold text-primary hover:text-primaryDark">Create one now</a>
+
+                    Don't have an account?
+
+                    <a
+                        href="register.html"
+                        class="font-semibold text-primary hover:text-primaryDark"
+                    >
+                        Create one now
+                    </a>
+
                 </p>
+
             </div>
+
         </div>
+
     </main>
-    
+
+
+    <!-- =========================
+         AUTH SCRIPT
+    ========================== -->
+
     <script type="module" src="js/auth.js"></script>
+
 </body>
+
 </html>

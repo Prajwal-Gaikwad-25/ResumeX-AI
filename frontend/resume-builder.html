@@ -1,212 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Builder - ResumeX AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#2563EB', primaryDark: '#1d4ed8', secondary: '#0F172A', background: '#F8FAFC',
-                    },
-                    fontFamily: { sans: ['Poppins', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- PDF Generation Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    
-    <style>
-        /* Resume Preview Specific Styles */
-        #resume-preview-container {
-            font-family: 'Arial', sans-serif; /* Standard safe font for resumes */
-            color: #333;
-        }
-        .a4-page {
-            width: 210mm;
-            min-height: 297mm;
-            background: white;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            margin: 0 auto;
-            padding: 20mm;
-            box-sizing: border-box;
-            transform-origin: top center;
-        }
-        
-        /* Modern Template Styles */
-        .template-modern h1 { color: #2563eb; font-weight: bold; border-bottom: 2px solid #2563eb; padding-bottom: 5px; margin-bottom: 15px; }
-        .template-modern h2 { color: #1e3a8a; font-weight: bold; font-size: 1.25rem; margin-top: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; margin-bottom: 10px; }
-        .template-modern .contact-info { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; font-size: 0.9rem; color: #4b5563; }
-        .template-modern .section-item { margin-bottom: 15px; }
-        .template-modern .item-header { display: flex; justify-content: space-between; font-weight: 600; }
-        .template-modern .item-sub { font-style: italic; color: #4b5563; font-size: 0.95rem; }
-        .template-modern ul { list-style-type: disc; margin-left: 20px; font-size: 0.95rem; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeX AI — Resume Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:Poppins,sans-serif;background:#f8fafc;color:#0f172a}
+.field{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font-size:13px;outline:none;background:white}
+.field:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+.section-card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;margin-bottom:13px;color:#0f172a}
+.small-label{font-size:11px;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.entry{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;background:#fbfdff}
+.btn{border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600}
+.btn-blue{background:#2563eb;color:white}.btn-light{background:#eff6ff;color:#1d4ed8}.btn-red{color:#dc2626;background:#fef2f2}
+#resume-preview-doc{font-family:Arial,sans-serif;color:#222;background:#fff;width:210mm;min-height:297mm;padding:17mm;box-shadow:0 2px 14px #0001}
+#resume-preview-doc h1{font-size:25px;color:#1d4ed8;font-weight:700;margin:0 0 5px}
+#resume-preview-doc h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:#1d4ed8;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin:17px 0 7px}
+#resume-preview-doc p,#resume-preview-doc li{font-size:10.5px;line-height:1.5;margin:2px 0}
+#resume-preview-doc ul{padding-left:17px;margin:3px 0}
+#resume-preview-doc .contact{font-size:9.5px;color:#475569;display:flex;flex-wrap:wrap;gap:5px 12px;margin:7px 0 12px}
+#resume-preview-doc .itemhead{font-weight:bold;font-size:11px;display:flex;justify-content:space-between;gap:10px}
+#resume-preview-doc .muted{font-size:9.5px;color:#64748b;font-style:italic}
+#resume-preview-doc .resume-section{break-inside:avoid}
+@media(max-width:900px){#workspace{display:block!important}#form-panel{width:100%!important}#preview-panel{display:none;width:100%!important;position:fixed;inset:64px 0 0;z-index:30;overflow:auto}#preview-panel.show{display:flex!important}#resume-preview-doc{transform:scale(.75);transform-origin:top center;margin-bottom:-180px}}
+</style>
 </head>
-<body class="bg-background text-secondary antialiased min-h-screen flex overflow-hidden">
-    
-    <!-- Sidebar -->
-    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex-shrink-0 z-20">
-        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-            <a href="index.html" class="flex items-center gap-2">
-                <i class="ph ph-magic-wand text-2xl text-primary"></i>
-                <span class="font-bold text-xl tracking-tight">ResumeX</span>
-            </a>
-        </div>
-        
-        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
-            <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
-                <i class="ph ph-squares-four text-lg"></i> Dashboard
-            </a>
-            <a href="resume-builder.html" class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-primary rounded-lg font-medium transition-colors">
-                <i class="ph ph-file-plus text-lg"></i> Builder
-            </a>
-            <a href="resume-analyzer.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
-                <i class="ph ph-magnifying-glass text-lg"></i> Analyzer
-            </a>
-            <a href="job-match.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg font-medium transition-colors">
-                <i class="ph ph-briefcase text-lg"></i> Job Match
-            </a>
-        </div>
-    </aside>
+<body class="min-h-screen">
+<header class="h-16 bg-white border-b flex items-center justify-between px-4 md:px-7 sticky top-0 z-20">
+  <div class="font-bold text-xl text-blue-700">✦ ResumeX <span class="text-slate-500 text-sm font-medium">AI Resume Builder</span></div>
+  <div class="flex gap-2"><button id="mobile-preview" class="btn btn-light md:hidden">Preview</button><button id="download" class="btn btn-blue">Download PDF</button></div>
+</header>
+<div id="workspace" class="flex min-h-[calc(100vh-64px)]">
+<main id="form-panel" class="w-1/2 p-4 md:p-6 overflow-y-auto">
+<form id="resume-form" class="max-w-3xl mx-auto" onsubmit="return false">
+<div class="section-card">
+<h2 class="section-title">1. Contact Details</h2>
+<div class="grid sm:grid-cols-2 gap-3">
+<label><span class="small-label">Full name *</span><input class="field" id="fullName" placeholder="Your full name"></label>
+<label><span class="small-label">Email *</span><input class="field" id="email" type="email" placeholder="name@email.com"></label>
+<label><span class="small-label">Phone</span><input class="field" id="phone" placeholder="+91 98765 43210"></label>
+<label><span class="small-label">Location</span><input class="field" id="location" placeholder="City, State"></label>
+<label><span class="small-label">LinkedIn URL</span><input class="field" id="linkedin" placeholder="linkedin.com/in/username"></label>
+<label><span class="small-label">GitHub / Portfolio URL</span><input class="field" id="github" placeholder="github.com/username"></label>
+</div></div>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <!-- Top Navbar -->
-        <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0">
-            <h1 class="text-xl font-bold">Resume Builder</h1>
-            <div class="flex gap-3">
-                <button id="ai-improve-btn" class="hidden sm:flex items-center gap-2 text-sm bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg font-medium hover:bg-purple-200 transition-colors">
-                    <i class="ph ph-sparkle"></i> AI Assist
-                </button>
-                <button id="download-pdf-btn" class="flex items-center gap-2 text-sm bg-primary text-white px-4 py-1.5 rounded-lg font-medium hover:bg-primaryDark transition-colors shadow-sm">
-                    <i class="ph ph-download-simple"></i> Download PDF
-                </button>
-                <!-- Mobile preview toggle -->
-                <button id="toggle-preview-btn" class="md:hidden flex items-center gap-2 text-sm bg-gray-100 text-gray-700 px-4 py-1.5 rounded-lg font-medium hover:bg-gray-200 transition-colors shadow-sm">
-                    <i class="ph ph-eye"></i> Preview
-                </button>
-            </div>
-        </header>
-        
-        <!-- Workspace (Split View) -->
-        <div class="flex-1 flex overflow-hidden">
-            
-            <!-- Left Side: Form -->
-            <div id="form-container" class="w-full md:w-1/2 overflow-y-auto p-4 sm:p-6 bg-gray-50 border-r border-gray-200 custom-scrollbar pb-24">
-                
-                <form id="resume-form" class="space-y-6 max-w-2xl mx-auto">
-                    
-                    <!-- Section: Personal Info -->
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-user text-primary"></i> Personal Information</h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Full Name</label>
-                                <input type="text" id="fullName" name="fullName" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="John Doe" oninput="updatePreview()">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
-                                <input type="email" id="email" name="email" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="john@example.com" oninput="updatePreview()">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
-                                <input type="text" id="phone" name="phone" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="+1 234 567 8900" oninput="updatePreview()">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">Location</label>
-                                <input type="text" id="location" name="location" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="New York, NY" oninput="updatePreview()">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">LinkedIn</label>
-                                <input type="text" id="linkedin" name="linkedin" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">GitHub / Portfolio</label>
-                                <input type="text" id="github" name="github" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="github.com/johndoe" oninput="updatePreview()">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Section: Professional Summary -->
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <div class="flex justify-between items-center mb-4">
-                            <h2 class="text-lg font-bold text-secondary flex items-center gap-2"><i class="ph ph-text-align-left text-primary"></i> Summary</h2>
-                            <button type="button" onclick="generateAISummary()" class="text-xs flex items-center gap-1 bg-purple-50 text-purple-600 px-2 py-1 rounded hover:bg-purple-100 font-medium">
-                                <i class="ph ph-sparkle"></i> Auto Generate
-                            </button>
-                        </div>
-                        <textarea id="summary" name="summary" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Highly motivated AI Engineer with experience in..." oninput="updatePreview()"></textarea>
-                    </div>
+<div class="section-card">
+<h2 class="section-title">2. Career Objective / Professional Summary</h2>
+<p class="text-xs text-slate-500 mb-2">Write 2–4 lines about your immediate career goal, strengths and the role you are targeting.</p>
+<textarea class="field" id="objective" rows="4" placeholder="Motivated AIML diploma student seeking an entry-level internship where I can apply Python, machine learning and problem-solving skills..."></textarea>
+</div>
 
-                    <!-- Section: Experience -->
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-briefcase text-primary"></i> Work Experience</h2>
-                        <div id="experience-list" class="space-y-4">
-                            <!-- JS will inject experience forms here -->
-                        </div>
-                        <button type="button" onclick="addExperience()" class="mt-4 text-sm font-medium text-primary hover:text-primaryDark flex items-center gap-1">
-                            <i class="ph ph-plus-circle"></i> Add Experience
-                        </button>
-                    </div>
+<div class="section-card">
+<h2 class="section-title">3. Education</h2><div id="education-list"></div>
+<button type="button" class="btn btn-light" onclick="addEntry('education')">＋ Add Education</button>
+</div>
 
-                    <!-- Section: Education -->
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <h2 class="text-lg font-bold text-secondary flex items-center gap-2 mb-4"><i class="ph ph-graduation-cap text-primary"></i> Education</h2>
-                        <div id="education-list" class="space-y-4">
-                            <!-- JS will inject education forms here -->
-                        </div>
-                        <button type="button" onclick="addEducation()" class="mt-4 text-sm font-medium text-primary hover:text-primaryDark flex items-center gap-1">
-                            <i class="ph ph-plus-circle"></i> Add Education
-                        </button>
-                    </div>
-                    
-                    <!-- Section: Skills -->
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <div class="flex justify-between items-center mb-4">
-                            <h2 class="text-lg font-bold text-secondary flex items-center gap-2"><i class="ph ph-code text-primary"></i> Skills</h2>
-                            <button type="button" onclick="suggestSkills()" class="text-xs flex items-center gap-1 bg-purple-50 text-purple-600 px-2 py-1 rounded hover:bg-purple-100 font-medium">
-                                <i class="ph ph-sparkle"></i> AI Suggest
-                            </button>
-                        </div>
-                        <p class="text-xs text-gray-500 mb-2">Separate skills with commas (e.g., Python, JavaScript, Machine Learning)</p>
-                        <textarea id="skills" name="skills" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary outline-none" placeholder="Python, TensorFlow, React, Node.js..." oninput="updatePreview()"></textarea>
-                    </div>
+<div class="section-card">
+<h2 class="section-title">4. Skills</h2>
+<label><span class="small-label">Technical skills (comma separated)</span><textarea class="field" id="skills" rows="2" placeholder="Python, HTML, CSS, JavaScript, Machine Learning, SQL"></textarea></label>
+<label class="block mt-3"><span class="small-label">Soft skills (comma separated)</span><input class="field" id="softSkills" placeholder="Communication, Teamwork, Problem Solving"></label>
+</div>
 
-                </form>
-            </div>
-            
-            <!-- Right Side: Live Preview -->
-            <div id="preview-container" class="hidden md:flex w-full md:w-1/2 bg-gray-200 overflow-y-auto p-4 custom-scrollbar justify-center items-start absolute md:relative z-30 inset-0 md:inset-auto pb-24">
-                
-                <!-- Mobile Close Preview Button -->
-                <button id="close-preview-btn" class="md:hidden absolute top-4 right-4 bg-white rounded-full p-2 shadow-lg text-gray-700 z-40">
-                    <i class="ph ph-x text-xl"></i>
-                </button>
-                
-                <!-- Scale Wrapper to fit screen -->
-                <div class="origin-top scale-[0.6] sm:scale-75 md:scale-[0.6] lg:scale-75 xl:scale-90 transition-transform">
-                    
-                    <!-- The Actual Resume PDF Target -->
-                    <div id="resume-preview-doc" class="a4-page template-modern">
-                        <!-- Content injected by JS -->
-                        <div class="text-center text-gray-400 mt-20">Fill out the form to see preview</div>
-                    </div>
-                    
-                </div>
-            </div>
-            
-        </div>
-    </main>
+<div class="section-card">
+<h2 class="section-title">5. Projects</h2><div id="project-list"></div>
+<button type="button" class="btn btn-light" onclick="addEntry('project')">＋ Add Project</button>
+</div>
 
-    <script type="module" src="js/auth.js"></script>
-    <script type="module" src="js/resume-builder.js"></script>
-</body>
-</html>
+<div class="section-card">
+<h2 class="section-title">6. Internship / Work Experience</h2><div id="experience-list"></div>
+<button type="button" class="btn btn-light" onclick="addEntry('experience')">＋ Add Internship / Experience</button>
+</div>
+
+<div class="section-card">
+<h2 class="section-title">7. Courses & Certificates</h2><div id="certificate-list"></div>
+<button type="button" class="btn btn-light" onclick="addEntry('certificate')">＋ Add Course / Certificate</button>
+</div>
+
+<div class="section-card">
+<h2 class="section-title">8. Achievements</h2>
+<textarea class="field" id="achievements" rows="3" placeholder="One achievement per line — e.g. Participated in a national-level project competition"></textarea>
+</div>
+
+<div class="section-card">
+<h2 class="section-title">9. Languages</h2>
+<input class="field" id="languages" placeholder="English (Intermediate), Hindi (Fluent), Marathi (Native)">
+</div>
+
+<div class="section-card">
+<h2 class="section-title">10. Interests</h2>
+<input class="field" id="interests" placeholder="Cricket, Reading, UI design, Technology">
+</div>
+
+<div class="section-card">
+<h2 class="section-title">11. Job Description Keyword Helper</h2>
+<p class="text-xs text-slate-500 mb-2">Paste the target job description. ResumeX finds useful words and phrases you may want to include where they genuinely match your skills and experience.</p>
+<textarea class="field" id="jobDescription" rows="5" placeholder="Paste job description here..."></textarea>
+<div class="flex flex-wrap gap-2 mt-3"><button type="button" id="find-keywords" class="btn btn-light">✦ Find Keywords</button><button type="button" id="clear-keywords" class="btn btn-red">Clear</button></div>
+<div id="keyword-results" class="mt-3 text-sm"></div>
+<p class="text-xs text-slate-500 mt-2">Important: only add keywords that accurately describe you. Do not add skills or experience you do not have.</p>
+</div>
+</form>
+</main>
+
+<aside id="preview-panel" class="w-1/2 bg-slate-200 p-4 md:p-6 overflow-auto flex justify-center items-start">
+<div id="resume-preview-doc">
+<div class="text-center text-slate-400 mt-20">Your resume preview will appear here.</div>
+</div>
+</aside>
+</div>
+<script>
+const configs={
+ education:{title:'Education',fields:[['qualification','Qualification / Degree','e.g. Diploma in AIML'],['institution','Institute / College','College name'],['year','Duration / Passing year','2024–2027'],['details','Score / Details','CGPA, percentage or relevant details']]},
+ project:{title:'Project',fields:[['name','Project title','ResumeX AI'],['tech','Technologies','Python, HTML, CSS'],['duration','Duration','Jan 2026 – Mar 2026'],['details','Description / Your contribution','What problem did it solve? What did you build?']]},
+ experience:{title:'Internship / Experience',fields:[['role','Role','Python Development Intern'],['company','Company / Organization','Organization name'],['duration','Duration','Jun 2026 – Aug 2026'],['details','Responsibilities / Results','Use action verbs and measurable outcomes where possible.']]},
+ certificate:{title:'Course / Certificate',fields:[['name','Course / Certificate name','Python Fundamentals'],['provider','Provider / Issuer','Platform or organization'],['date','Completion date','Aug 2026'],['details','Relevant learning (optional)','Topics or skills learned']]}
+};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addEntry(type){
+ const cfg=configs[type],host=document.getElementById(type==='experience'?'experience-list':type==='certificate'?'certificate-list':type+'-list');
+ const box=document.createElement('div');box.className='entry';
+ box.innerHTML=`<div class="flex justify-between items-center mb-2"><b class="text-xs text-slate-600">${cfg.title}</b><button type="button" class="btn btn-red remove">Remove</button></div><div class="grid sm:grid-cols-2 gap-2">${cfg.fields.map(([key,label,ph])=>`<label class="${key==='details'?'sm:col-span-2':''}"><span class="small-label">${label}</span>${key==='details'?`<textarea class="field dynamic" data-key="${key}" rows="2" placeholder="${ph}"></textarea>`:`<input class="field dynamic" data-key="${key}" placeholder="${ph}">`}</label>`).join('')}</div>`;
+ box.querySelector('.remove').onclick=()=>{box.remove();updatePreview()};
+ box.querySelectorAll('.dynamic').forEach(el=>el.addEventListener('input',updatePreview));
+ host.appendChild(box);updatePreview();
+}
+function getEntries(type){
+ const host=document.getElementById(type==='experience'?'experience-list':type==='certificate'?'certificate-list':type+'-list');
+ return [...host.children].map(box=>Object.fromEntries([...box.querySelectorAll('.dynamic')].map(el=>[el.dataset.key,el.value.trim()]))).filter(o=>Object.values(o).some(Boolean));
+}
+function val(id){return document.getElementById(id).value.trim()}
+function lines(id){return val(id).split(/\n+/).map(x=>x.trim()).filter(Boolean)}
+function comma(id){return val(id).split(',').map(x=>x.trim()).filter(Boolean)}
+function section(title,body){return body?`<section class="resume-section"><h2>${title}</h2>${body}</section>`:''}
+function renderEntries(arr,kind){
+ return arr.map(o=>{
+  let head='',sub='',detail=o.details?`<p>${esc(o.details)}</p>`:'';
+  if(kind==='education'){head=o.qualification;sub=[o.institution,o.year].filter(Boolean).join(' | ');detail=o.details?`<p>${esc(o.details)}</p>`:''}
+  if(kind==='project'){head=o.name;sub=[o.tech,o.duration].filter(Boolean).join(' | ')}
+  if(kind==='experience'){head=o.role;sub=[o.company,o.duration].filter(Boolean).join(' | ')}
+  if(kind==='certificate'){head=o.name;sub=[o.provider,o.date].filter(Boolean).join(' | ')}
+  return `<div style="margin-bottom:8px"><div class="itemhead"><span>${esc(head)}</span></div>${sub?`<p class="muted">${esc(sub)}</p>`:''}${detail}</div>`;
+ }).join('');
+}
+function updatePreview(){
+ const name=val('fullName')||'Your Name';
+ const contact=['email','phone','location','linkedin','github'].map(val).filter(Boolean).map(esc);
+ const skills=[...comma('skills'),...comma('softSkills')];
+ const education=renderEntries(getEntries('education'),'education');
+ const projects=renderEntries(getEntries('project'),'project');
+ const experience=renderEntries(getEntries('experience'),'experience');
+ const certificates=renderEntries(getEntries('certificate'),'certificate');
+ const list=(a)=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ const html=`<header><h1>${esc(name)}</h1><div class="contact">${contact.join('<span>•</span>')}</div></header>
+ ${section('Career Objective',val('objective')?`<p>${esc(val('objective'))}</p>`:'')}
+ ${section('Education',education)}
+ ${section('Skills',list(skills))}
+ ${section('Projects',projects)}
+ ${section('Internship & Experience',experience)}
+ ${section('Courses & Certificates',certificates)}
+ ${section('Achievements',list(lines('achievements')))}
+ ${section('Languages',list(comma('languages')))}
+ ${section('Interests',list(comma('interests')))}`;
+ document.getElementById('resume-preview-doc').innerHTML=html;
+}
+document.querySelectorAll('#resume-form input:not(.dynamic),#resume-form textarea:not(.dynamic)').forEach(el=>el.addEventListener('input',updatePreview));
+const stopWords=new Set(('a an and are as at be been by for from has have in into is it its of on or our that the their this to with will you your we they using use work working knowledge experience skills ability required preferred strong good excellent including such plus role team candidate responsibilities requirements').split(' '));
+function extractKeywords(text){
+ const words=(text.toLowerCase().match(/[a-z][a-z+#.-]{1,}/g)||[]).filter(w=>!stopWords.has(w)&&w.length>2);
+ const counts={};words.forEach(w=>counts[w]=(counts[w]||0)+1);
+ const phrases=[];const tokens=text.toLowerCase().replace(/[^a-z0-9+#.\s-]/g,' ').split(/\s+/).filter(Boolean);
+ for(let n of [2,3])for(let i=0;i<=tokens.length-n;i++){
+  const phrase=tokens.slice(i,i+n).join(' ');
+  if(tokens.slice(i,i+n).some(w=>stopWords.has(w)))continue;
+  if(phrase.length>5)counts[phrase]=(counts[phrase]||0)+1;
+ }
+ return Object.entries(counts).filter(([w,c])=>c>1||w.includes(' ')).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,24).map(x=>x[0]);
+}
+document.getElementById('find-keywords').onclick=()=>{
+ const jd=val('jobDescription'),out=document.getElementById('keyword-results');
+ if(!jd){out.innerHTML='<p class="text-amber-700">Paste a job description first.</p>';return}
+ const found=extractKeywords(jd),current=[...comma('skills'),...comma('softSkills'),val('objective'),...getEntries('project').flatMap(Object.values),...getEntries('experience').flatMap(Object.values)].join(' ').toLowerCase();
+ if(!found.length){out.textContent='No clear keywords found. Try pasting a more detailed job description.';return}
+ out.innerHTML='<p class="font-semibold mb-2">Suggested keywords — select only those that honestly apply:</p><div class="flex flex-wrap gap-2">'+found.map(k=>`<button type="button" data-keyword="${esc(k)}" class="rounded-full border px-3 py-1 text-xs ${current.includes(k)?'bg-green-50 border-green-300 text-green-800':'bg-white border-slate-300 hover:bg-blue-50'}">${esc(k)} ${current.includes(k)?'✓':''}</button>`).join('')+'</div><p class="text-xs text-slate-500 mt-2">Green keywords already appear in your resume content.</p>';
+ out.querySelectorAll('[data-keyword]').forEach(btn=>btn.onclick=()=>{
+  const k=btn.dataset.keyword,field=document.getElementById('skills'),items=comma('skills');
+  if(!items.some(x=>x.toLowerCase()===k.toLowerCase())){field.value=[...items,k].join(', ');updatePreview();btn.classList.add('bg-green-50','border-green-300');btn.textContent=k+' ✓'}
+ });
+};
+document.getElementById('clear-keywords').onclick=()=>{document.getElementById('jobDescription').value='';document.getElementById('keyword-results').innerHTML=''};
+document.getElementById('download').onclick=()=>{
+ updatePreview();
+ if(!val('fullName')){alert('Please enter your full name before downloading.');return}
+ if(!window.html2pdf){alert('PDF library did not load. Check your internet connection and try again.');return}
+ const element=document.getElementById('resume-preview-doc');
+ html2pdf().set({margin:0,filename:(val('fullName').replace(/[^a-z0-9_-]/gi,'_')||'Resume')+'_Resume.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(element).save();
+};
+document.getElementById('mobile-preview').onclick=()=>document.getElementById('preview-panel').classList.toggle('show');
+['education','project','experience','certificate'].forEach(t=>addEntry(t));
+updatePreview();
+</script>
+</body></html>
